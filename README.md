@@ -4,7 +4,7 @@
 
 **Restaurant:** Lahore Food Co (fictional) · **Period:** Jul–Sep 2026 (Q3) · **Status: SAMPLE delivery on DEMO data**
 **Tools:** Power BI (DAX) · SQL star schema (SQLite) · Python (pandas + reportlab)
-**Model:** `data/model.db` + `data/processed/*.csv` (Power BI-ready) · **Measures:** `dax/measures.dax`
+**Model:** `data/model.db` (built locally by `src/build_model.py` — not stored in the repo) + `data/processed/*.csv` (Power BI-ready) · **Measures:** `dax/measures.dax`
 **Build guide:** `dashboard/powerbi-build-guide.md` (import → relationships → measures → visuals, ~15 min)
 **Deliverable:** `outputs/best_sellers_report_SAMPLE.pdf` (2 pages: top-10 sellers, category table, peak hours, delivery read, 5 actions)
 
@@ -39,7 +39,7 @@ report a restaurant owner can act on without opening Power BI.
 | File | What it does |
 |---|---|
 | `outputs/best_sellers_report_SAMPLE.pdf` | The deliverable: top-10 sellers, category table, peak hours, delivery read, 5 actions |
-| `data/model.db` | SQLite star schema: `fact_order_lines` + `dim_item` / `dim_date` |
+| `data/model.db` | SQLite star schema: `fact_order_lines` + `dim_item` / `dim_date` — generated locally by `src/build_model.py`, not stored in the repo |
 | `data/processed/*.csv` | The same model as CSVs — import these directly into Power BI |
 | `data/raw/orders_SAMPLE.csv` | 3,296 order lines / 1,800 orders, untouched — the "before" |
 | `sql/schema.sql` | The star-schema DDL (also loads into PostgreSQL with no changes except types) |

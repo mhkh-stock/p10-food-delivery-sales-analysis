@@ -1,4 +1,8 @@
 # Pinned to the exact versions that built this delivery (verified Nov 2026).
+# matplotlib 3.8.4: the oldest 3.x release with a Python 3.12 wheel —
+# 3.6.3 has none, so `pip install` fails on Python 3.12 (builds from
+# source and breaks on freetype). Verified Dec 2026: clean-venv install
+# of these exact pins, rebuild, 25/25 checks pass.
 pandas==2.1.4
-matplotlib==3.6.3
+matplotlib==3.8.4
 reportlab==5.0.1
