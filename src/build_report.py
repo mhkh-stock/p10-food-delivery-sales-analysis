@@ -1,7 +1,9 @@
 """Build the P10 deliverables from the SAMPLE order data.
 
-Recomputes every number from data/raw/orders_SAMPLE.csv — nothing is
-typed in by hand — and produces:
+Recomputes every number — and every name in the actions (top sellers,
+slowest area, slowest category, biggest/smallest channel) — from
+data/raw/orders_SAMPLE.csv; nothing is typed in by hand, so the same
+script stays true on a real client's export. Produces:
   * dashboard/previews/*.png — 4 preview renders (matplotlib, labelled
     as renders, NOT Power BI screenshots)
   * outputs/best_sellers_report_SAMPLE.pdf — 2-page best-sellers report
@@ -64,6 +66,20 @@ top10 = (
 )
 hourly = orders.groupby("order_hour").size()
 by_area = orders.groupby("area")["delivery_minutes"].mean().sort_values(ascending=False)
+ch_counts = orders.groupby("channel").size()
+
+# Names the actions talk about — computed, never typed in, so the
+# report stays true on a real client's export (a hardcoded top-seller
+# name or slowest-area name would be wrong on any other data).
+top3 = list(top10.index[:3])
+slowest_area = by_area.index[0]
+fastest_area = by_area.index[-1]
+slowest_cat = by_cat.index[-1]
+slowest_cat_share = 100.0 * by_cat.iloc[-1] / FOOD_SALES
+slowest_cat_price = int(
+    df.loc[df["category"] == slowest_cat, "unit_price_pkr"].min())
+largest_ch = ch_counts.idxmax()
+smallest_ch = ch_counts.idxmin()
 
 # ---- preview renders (matplotlib, labelled as renders) ----
 plt.figure(figsize=(8, 3.4))
@@ -158,29 +174,30 @@ story.append(Paragraph(
     f"{100.0 * orders[orders['order_hour'].between(13, 15)].shape[0] / N_ORDERS:.1f}% "
     f"of orders and dinner (19:00–22:00) "
     f"{100.0 * orders[orders['order_hour'].between(19, 22)].shape[0] / N_ORDERS:.1f}%. "
-    f"Slowest area is Johar Town ({by_area.iloc[0]:.1f} min average) "
-    f"against Gulberg ({by_area.iloc[-1]:.1f} min) — the same kitchen, "
+    f"Slowest area is {slowest_area} ({by_area.iloc[0]:.1f} min average) "
+    f"against {fastest_area} ({by_area.iloc[-1]:.1f} min) — the same kitchen, "
     f"so the gap is distance and traffic, not cooking time.",
     styles["Normal"]))
 story.append(Spacer(1, 0.3 * cm))
 story.append(Paragraph("<b>5 actions, in priority order</b>", styles["Heading2"]))
 actions = [
-    "1. Put Chicken Karahi, Chicken Biryani and Zinger Burger at the "
+    f"1. Put {top3[0]}, {top3[1]} and {top3[2]} at the "
     "top of the app menu — together they are the first three sellers "
     "and the cheapest marketing is showing what already sells.",
-    "2. Bundle the slow movers: Desserts are only "
-    f"{100.0 * by_cat['Desserts'] / FOOD_SALES:.1f}% of food sales — "
-    "add a PKR 150 dessert to Karahi and Biryani combos instead of "
+    f"2. Bundle the slow movers: {slowest_cat} brings in only "
+    f"{slowest_cat_share:.1f}% of food sales — "
+    f"add a PKR {slowest_cat_price} add-on from {slowest_cat} to "
+    f"{top3[0]} and {top3[1]} combos instead of "
     "discounting the main dish.",
     "3. Staff the 13:00–15:00 and 19:00–22:00 peaks first — "
     "almost two-thirds of orders land in those 7 hours; a rider shortfall "
     "there costs more than anywhere else.",
-    "4. Fix Johar Town delivery: longest average delivery and the "
+    f"4. Fix {slowest_area} delivery: longest average delivery and the "
     "slowest area by a clear margin — check rider allocation there "
     "before spending on ads in that area.",
-    "5. Push the App channel: it already carries most orders — "
-    "move Phone orders (the smallest channel) onto the App with a "
-    "first-App-order perk and cut manual order-taking.",
+    f"5. Push the {largest_ch} channel: it already carries most orders — "
+    f"move {smallest_ch} orders (the smallest channel) onto the {largest_ch} with a "
+    f"first-{largest_ch}-order perk and cut manual order-taking.",
 ]
 for a in actions:
     story.append(Paragraph(a, styles["Normal"]))

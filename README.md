@@ -49,7 +49,7 @@ report a restaurant owner can act on without opening Power BI.
 | `outputs/insights.md` | Findings + 3 recommendations in plain English |
 | `src/build_model.py` | Seeded generator + loader: re-run for identical numbers |
 | `src/build_report.py` | Recomputes every KPI from the CSV and builds the PDF + charts |
-| `src/checks.py` | Data-quality checks as code — 25 checks, all passing |
+| `src/checks.py` | Data-quality checks as code — 26 checks, all passing |
 
 ## Model (star schema)
 
@@ -121,7 +121,7 @@ erDiagram
 | Average delivery | 32.6 min |
 | Average rating | 4.31 / 5 (1,268 rated orders) |
 
-Verification: `python3 src/checks.py` — 25 checks pass, including
+Verification: `python3 src/checks.py` — 26 checks pass, including
 fact total = raw CSV total (1,591,120), every `line_total` =
 quantity × price, the delivery-fee rule (PKR 0 iff food ≥ 1,500),
 and the SQLite model agreeing with the CSV row for row. The PDF was

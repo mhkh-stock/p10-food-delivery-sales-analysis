@@ -107,5 +107,20 @@ check("best-sellers PDF exists and is non-trivial",
       PDF.exists() and PDF.stat().st_size > 20000,
       f"size {PDF.stat().st_size if PDF.exists() else 0}")
 
+# ---- the report script must not hardcode sample names ----
+# build_report.py claims every number (and name) is recomputed from
+# the CSV; a literal "Karahi is #1" / "Johar Town is slowest" in its
+# source would be wrong on any real client's export (proven Dec 2026:
+# a variant CSV with the top seller and slowest area swapped still
+# produced the sample's names). The names below must only ever reach
+# the PDF through the computed top10 / by_area / by_cat / ch_counts.
+report_src = (ROOT / "src" / "build_report.py").read_text()
+HARDCODED_NAMES = ["Chicken Karahi", "Chicken Biryani", "Zinger Burger",
+                   "Johar Town", "Gulberg", "Desserts", "Phone orders"]
+check("build_report.py hardcodes no sample names (top sellers / areas / "
+      "slowest category / channels are computed from the CSV)",
+      not any(name in report_src for name in HARDCODED_NAMES),
+      f"found {[n for n in HARDCODED_NAMES if n in report_src]}")
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

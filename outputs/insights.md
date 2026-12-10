@@ -49,4 +49,4 @@
    number that moves repeat orders.
 
 All numbers are recomputed from `data/raw/orders_SAMPLE.csv` by
-`src/build_report.py` and proven by `src/checks.py` (25 checks).
+`src/build_report.py` and proven by `src/checks.py` (26 checks).
