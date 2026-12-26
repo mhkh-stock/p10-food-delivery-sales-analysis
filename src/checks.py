@@ -88,6 +88,11 @@ check("delivery minutes >= 18 (generator floor)",
       int(orders["delivery_minutes"].min()) >= 18)
 
 # ---- SQLite model agrees with the CSV ----
+if not DB.exists():
+    print("data/model.db not found — run `python3 src/build_model.py` "
+          "first (the .db is generated locally, not stored in the "
+          "repo), then re-run this.")
+    sys.exit(1)
 con = sqlite3.connect(DB)
 check("fact_order_lines has 3,296 rows",
       con.execute("SELECT COUNT(*) FROM fact_order_lines").fetchone()[0] == 3296)
